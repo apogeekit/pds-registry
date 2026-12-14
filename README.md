@@ -30,4 +30,4 @@ Individual records and logos are available at `pds-registry/providers/<id>/provi
 
 Metadata is a curated snapshot, not a live availability guarantee. Missing `requiresInvite` means unknown.
 
-Not published to npm yet. Development: `npm ci && npm run check`. To publish later: `npm publish --access public`; npmx.dev browses the npm registry. Nothing is published automatically.
+Not published to npm yet. For development, use Node.js 22.18+ on the 22.x line, 24.11+ on the 24.x line, or 26+. Run `npm ci && npm run check`. To publish later: `npm publish --access public`; npmx.dev browses the npm registry. Nothing is published automatically.
