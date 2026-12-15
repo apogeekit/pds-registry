@@ -52,7 +52,7 @@
   },
   "scripts": {
     "build": "tsup src/index.ts --format esm,cjs --dts --clean",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "node node_modules/typescript-native/bin/tsc --noEmit",
     "test": "vitest run",
     "check": "npm run typecheck && npm test && npm run build",
     "prepare": "npm run build",
@@ -61,8 +61,9 @@
   "devDependencies": {
     "@types/node": "^24.19.1",
     "ajv": "^8.17.1",
-    "tsup": "^8.5.0",
-    "typescript": "~6.0.3",
+    "tsup": "^9.0.0",
+    "typescript": "npm:@typescript/typescript6@^6.0.2",
+    "typescript-native": "npm:typescript@~7.0.2",
     "vitest": "^5.1.1"
   }
 }
