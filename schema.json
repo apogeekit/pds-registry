@@ -14,8 +14,7 @@
       "description": { "type": "string", "minLength": 1 },
       "region": { "type": "string", "minLength": 1 },
       "enabled": { "type": "boolean" },
-      "logo": { "type": "string", "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._-]*\\.(svg|png|webp|jpe?g)$" },
-      "requiresInvite": { "type": "boolean" }
+      "logo": { "type": "string", "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._-]*\\.(svg|png|webp|jpe?g)$" }
     }
   }
 }

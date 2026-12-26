@@ -1,4 +1,5 @@
 import source from '../providers.json'
+import schema from '../schema.json'
 
 /** A signup entrypoint may be a PDS or an entryway serving multiple PDSs. */
 export interface PdsProvider {
@@ -12,15 +13,12 @@ export interface PdsProvider {
   readonly enabled: boolean
   /** Filename beside providers/<id>/provider.json; not a URL. */
   readonly logo?: string
-  /** Absence means unknown, not that signups are open. */
-  readonly requiresInvite?: boolean
 }
 
 export interface ProviderQuery {
   /** Omitted: all enabled hosts. Empty: no hosts. Unknown IDs throw. */
   ids?: readonly string[]
   regions?: readonly string[]
-  invite?: 'any' | 'not-required' | 'required' | 'unknown'
   sort?: 'az' | 'za'
 }
 
@@ -45,6 +43,9 @@ export function parseProviders(value: unknown): readonly PdsProvider[] {
     value.map((entry: unknown) => {
       if (!entry || typeof entry !== 'object' || Array.isArray(entry)) throw new TypeError('Invalid provider')
       const p = entry as Record<string, unknown>
+      for (const key of Object.keys(p)) {
+        if (!Object.hasOwn(schema.items.properties, key)) throw new TypeError(`Unknown provider field: ${key}`)
+      }
       const text = (key: string): string => {
         if (typeof p[key] !== 'string' || !(p[key] as string).trim()) throw new TypeError(`Invalid ${key}`)
         return (p[key] as string).trim()
@@ -54,8 +55,6 @@ export function parseProviders(value: unknown): readonly PdsProvider[] {
       const serviceUrl = normalizeServiceUrl(p.serviceUrl)
       if (urls.has(serviceUrl)) throw new TypeError('Duplicate provider URL')
       if (typeof p.enabled !== 'boolean') throw new TypeError('enabled must be a boolean')
-      if (p.requiresInvite !== undefined && typeof p.requiresInvite !== 'boolean')
-        throw new TypeError('requiresInvite must be a boolean')
       if (p.logo !== undefined && (typeof p.logo !== 'string' || !LOGO.test(p.logo) || p.logo.includes('..')))
         throw new TypeError('Invalid logo filename')
       ids.add(id)
@@ -68,7 +67,6 @@ export function parseProviders(value: unknown): readonly PdsProvider[] {
         region: text('region'),
         enabled: p.enabled,
         ...(p.logo !== undefined ? { logo: p.logo as string } : {}),
-        ...(p.requiresInvite !== undefined ? { requiresInvite: p.requiresInvite as boolean } : {}),
       })
     }),
   )
@@ -92,12 +90,7 @@ export function selectProviders(
       p =>
         p.enabled &&
         (!query.ids || query.ids.includes(p.id)) &&
-        (!query.regions?.length || query.regions.includes(p.region)) &&
-        (!query.invite ||
-          query.invite === 'any' ||
-          (query.invite === 'required' && p.requiresInvite === true) ||
-          (query.invite === 'not-required' && p.requiresInvite === false) ||
-          (query.invite === 'unknown' && p.requiresInvite === undefined)),
+        (!query.regions?.length || query.regions.includes(p.region)),
     )
     .sort((a, b) => (query.sort === 'za' ? -1 : 1) * a.name.localeCompare(b.name, 'en'))
 }

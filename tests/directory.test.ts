@@ -54,14 +54,20 @@ test('allowlists are strict, including empty lists and disabled hosts', () => {
   expect(selectProviders({ ids: [fixture.id] }, [{ ...fixture, enabled: false }])).toEqual([])
 })
 
-test('unknown invite requirements are distinct from explicitly open signup', () => {
-  const snapshot = [
-    { ...fixture, id: 'open', requiresInvite: false },
-    { ...fixture, id: 'unknown', requiresInvite: undefined },
-    { ...fixture, id: 'closed', requiresInvite: true },
+test('selection combines ID and region filters before sorting by name', () => {
+  const directory = [
+    { ...fixture, id: 'a', name: 'Zulu' },
+    { ...fixture, id: 'b', name: 'Beta', region: 'Other' },
+    { ...fixture, id: 'c', name: 'Charlie' },
+    { ...fixture, id: 'd', name: 'Delta' },
   ]
-  expect(selectProviders({ invite: 'not-required' }, snapshot).map(p => p.id)).toEqual(['open'])
-  expect(selectProviders({ invite: 'unknown' }, snapshot).map(p => p.id)).toEqual(['unknown'])
+  const query = { ids: ['a', 'b', 'd'], regions: [fixture.region] }
+  expect(selectProviders(query, directory).map(p => p.id)).toEqual(['d', 'a'])
+  expect(selectProviders({ ...query, sort: 'za' }, directory).map(p => p.id)).toEqual(['a', 'd'])
+})
+
+test('rejects unsupported fields in mirrored provider records', () => {
+  expect(() => parseProviders([{ ...fixture, requiresInvite: true }])).toThrow('Unknown provider field')
 })
 
 test('rejects unsafe data and equivalent duplicate service endpoints', () => {
@@ -77,6 +83,5 @@ test('rejects unsafe data and equivalent duplicate service endpoints', () => {
     'Duplicate',
   )
   expect(() => parseProviders([{ ...fixture, logo: '../escape.svg' }])).toThrow()
-  expect(() => parseProviders([{ ...fixture, requiresInvite: 'false' }])).toThrow()
   expect(resolveProviderLogo(fixture, 'https://app.example/assets')).toBe('https://app.example/assets/example.svg')
 })
