@@ -6,15 +6,41 @@
 AT Protocol account hosts and entryways, extracted from [launcher.at](https://github.com/solimaniac/launcher-at). Includes descriptions, regions, and logos.
 
 ```sh
-npm install github:solimaniac/pds-registry
+npm install @apogeekit/pds-registry@github:apogeekit/pds-registry
 ```
 
 ```ts
-import { selectProviders } from 'pds-registry'
+import { selectProviders } from '@apogeekit/pds-registry'
 
 const providers = selectProviders({ ids: ['eurosky', 'blacksky'] })
 // Pass providers directly to launcher-components.
 ```
+
+## Regional signup suggestions
+
+Use trusted, IP-derived country metadata from your own edge or backend. Only the coarse region and ordered IDs need to reach the app. Keep personal responses out of shared caches.
+
+```ts
+import { regionForCountry, selectProviders } from '@apogeekit/pds-registry'
+import { checkProviderAvailability } from '@apogeekit/pds-registry/health'
+
+export async function recommendations(country?: string) {
+  const region = regionForCountry(country)
+  const availability = await checkProviderAvailability()
+  const ids = selectProviders({ near: region, availability }).map(p => p.id)
+  return { region, ids }
+}
+```
+
+The root import works offline on web and native. Within each availability group, European or North American hosts in the visitor’s region come first, then other hosts. Ties and unmatched countries use name order. Regions are editorial estimates, with no latency or residency guarantees.
+
+The optional Node-only `/health` entry checks enabled, bundled hosts concurrently with a three-second deadline and a one-minute shared cache. It accepts no URLs and follows no redirects.
+
+- **Available** requires a [health version](https://github.com/bluesky-social/pds/blob/main/README.md) and a [server description](https://github.com/bluesky-social/atproto/blob/main/lexicons/com/atproto/server/describeServer.json) with a DID, domains and `inviteCodeRequired: false`. Signup remains the host’s decision.
+- **Unavailable** covers invite requirements, connection failures, timeouts and server failures. These hosts are omitted even if none remain.
+- **Unknown** covers missing data, unsupported endpoints and malformed replies. These hosts follow confirmed ones.
+
+## Directory
 
 Each provider has its own directory:
 
@@ -26,10 +52,10 @@ providers/bluesky/
 
 Only add providers that allow signup without an invite code. Check that the provider's `/xrpc/com.atproto.server.describeServer` endpoint returns `false` for `inviteCodeRequired` before adding it.
 
-Copy an existing directory, match its name to the provider's `id`, and edit `provider.json` using the fields in `schema.json#/items`. Include the referenced logo in that directory. Also update the root `providers.json`, which is maintained manually and exported as `pds-registry/providers.json`. Tests verify that it matches every provider record.
+Copy an existing directory, match its name to the provider's `id`, and edit `provider.json` using the fields in `schema.json#/items`. Include the referenced logo in that directory. Also update the root `providers.json`, which is maintained manually and exported as `@apogeekit/pds-registry/providers.json`. Tests verify that it matches every provider record.
 
-Individual records and logos are available at `pds-registry/providers/<id>/provider.json` and `pds-registry/providers/<id>/<logo>`. Copy provider directories into your app's public assets if needed; logo filenames are relative to their provider's directory. Names and logos belong to their owners.
+Individual records and logos are available at `@apogeekit/pds-registry/providers/<id>/provider.json` and `@apogeekit/pds-registry/providers/<id>/<logo>`. Copy provider directories into your app's public assets if needed; logo filenames are relative to their provider's directory. Names and logos belong to their owners.
 
 The registry is a curated snapshot. Signup requirements and availability can change. If you load a snapshot from a mirror, `parseProviders` rejects fields outside the published schema.
 
-Not published to npm yet. For development, use Node.js 22.18+ on the 22.x line, 24.11+ on the 24.x line, or 26+. Run `npm ci && npm run check`. To publish later: `npm publish --access public`; npmx.dev browses the npm registry. Nothing is published automatically.
+For development, use Node.js 22.18+ on the 22.x line, 24.11+ on the 24.x line, or 26+. Run `npm ci && npm run check`.

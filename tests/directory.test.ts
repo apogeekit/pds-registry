@@ -6,6 +6,7 @@ import {
   getProvider,
   parseProviders,
   selectProviders,
+  regionForCountry,
   resolveProviderLogo,
   type PdsProvider,
 } from '../src/index'
@@ -84,4 +85,38 @@ test('rejects unsafe data and equivalent duplicate service endpoints', () => {
   )
   expect(() => parseProviders([{ ...fixture, logo: '../escape.svg' }])).toThrow()
   expect(resolveProviderLogo(fixture, 'https://app.example/assets')).toBe('https://app.example/assets/example.svg')
+})
+
+test('prefer the matching region, then fall back to alphabetical order without dropping other regions', () => {
+  const directory = ['Canada', 'European Union', 'United States', 'Elsewhere'].map((region, i) => ({
+    ...fixture,
+    id: String(i),
+    name: ['Zulu', 'Beta', 'Charlie', 'Alpha'][i]!,
+    region,
+  }))
+  const order = (country?: string) => selectProviders({ near: regionForCountry(country) }, directory).map(p => p.id)
+  for (const country of ['DE', ' gb ', 'NO', 'CH']) expect(order(country)).toEqual(['1', '3', '2', '0'])
+  for (const country of ['MX', 'CA', 'US']) expect(order(country)).toEqual(['2', '0', '3', '1'])
+  for (const country of [undefined, 'XX', 'T1', 'AU', '']) expect(order(country)).toEqual(['3', '1', '2', '0'])
+})
+
+test('known availability outranks proximity, unknowns remain eligible, and outages never override filters', () => {
+  const directory = ['a', 'b', 'c', 'd', 'e'].map((id, i) => ({
+    ...fixture,
+    id,
+    name: id,
+    region: i === 2 ? 'United States' : 'European Union',
+    enabled: i !== 4,
+  }))
+  const query = {
+    near: regionForCountry('FR'),
+    availability: { b: 'unavailable', c: 'available', d: 'unknown' },
+  } as const
+  expect(selectProviders(query, directory).map(p => p.id)).toEqual(['c', 'a', 'd'])
+  expect(selectProviders({ ...query, sort: 'za', regions: ['European Union'] }, directory).map(p => p.id)).toEqual([
+    'd',
+    'a',
+  ])
+  expect(selectProviders({ ...query, ids: ['b', 'e'] }, directory)).toEqual([])
+  expect(() => selectProviders({ ...query, ids: ['retired'] }, directory)).toThrow('Unknown provider')
 })
