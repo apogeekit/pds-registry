@@ -6,6 +6,7 @@
     "description": "A community-led social platform focused on safety, community governance, and user control.",
     "region": "United States",
     "logo": "blacksky.svg",
+    "supportsSpaces": true,
     "enabled": true
   },
   {
@@ -15,6 +16,7 @@
     "description": "A social media company building an open social network on the Atmosphere.",
     "region": "United States",
     "logo": "bluesky.svg",
+    "supportsSpaces": true,
     "enabled": true
   },
   {
@@ -24,6 +26,7 @@
     "description": "A European nonprofit focused on providing independent social infrastructure on the Atmosphere.",
     "region": "European Union",
     "logo": "eurosky.png",
+    "supportsSpaces": true,
     "enabled": true
   },
   {
@@ -33,6 +36,7 @@
     "description": "A social platform for collecting, annotating, and sharing content from around the web.",
     "region": "European Union",
     "logo": "margin.svg",
+    "supportsSpaces": true,
     "enabled": true
   },
   {
@@ -51,6 +55,7 @@
     "description": "An independent community project providing hosted infrastructure for the Atmosphere.",
     "region": "United States",
     "logo": "selfhosted-social.png",
+    "supportsSpaces": true,
     "enabled": true
   },
   {
