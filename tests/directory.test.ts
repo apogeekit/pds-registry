@@ -67,6 +67,35 @@ test('selection combines ID and region filters before sorting by name', () => {
   expect(selectProviders({ ...query, sort: 'za' }, directory).map(p => p.id)).toEqual(['a', 'd'])
 })
 
+test('Spaces support distinguishes an explicit no from an unknown host in older snapshots', () => {
+  const directory = parseProviders([
+    { ...fixture, id: 'a', serviceUrl: 'https://a.example', supportsSpaces: true },
+    { ...fixture, id: 'b', serviceUrl: 'https://b.example', supportsSpaces: false },
+    fixture,
+  ])
+  expect(directory.map(p => p.supportsSpaces)).toEqual([true, false, undefined])
+  expect(selectProviders({}, directory)).toEqual(directory)
+  expect(selectProviders({ requireSpaces: false }, directory)).toEqual(directory)
+  expect(selectProviders({ requireSpaces: true }, directory)).toEqual([directory[0]])
+  for (const supportsSpaces of ['false', 'true', 1, null]) {
+    expect(() => parseProviders([{ ...fixture, supportsSpaces }])).toThrow('supportsSpaces')
+  }
+})
+
+test('requiring Spaces preserves region order and never falls back to an ineligible host', () => {
+  const directory = [
+    { ...fixture, id: 'a', name: 'Alpha', region: 'Canada', supportsSpaces: true },
+    { ...fixture, id: 'b', name: 'Beta', region: 'European Union', supportsSpaces: true },
+    { ...fixture, id: 'c', enabled: false, supportsSpaces: true },
+    { ...fixture, id: 'd', supportsSpaces: false },
+    fixture,
+  ]
+  const query = { requireSpaces: true, near: regionForCountry('FR') }
+  expect(selectProviders(query, directory).map(p => p.id)).toEqual(['b', 'a'])
+  expect(selectProviders({ ...query, ids: ['a', 'c', 'd', fixture.id] }, directory).map(p => p.id)).toEqual(['a'])
+  expect(selectProviders({ ...query, availability: { a: 'unavailable', b: 'unavailable' } }, directory)).toEqual([])
+})
+
 test('rejects unsupported fields in mirrored provider records', () => {
   expect(() => parseProviders([{ ...fixture, requiresInvite: true }])).toThrow('Unknown provider field')
 })

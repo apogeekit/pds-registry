@@ -14,6 +14,7 @@
       "description": { "type": "string", "minLength": 1 },
       "region": { "type": "string", "minLength": 1 },
       "enabled": { "type": "boolean" },
+      "supportsSpaces": { "type": "boolean", "description": "Published AT Protocol Spaces support. Omit if unknown." },
       "logo": { "type": "string", "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._-]*\\.(svg|png|webp|jpe?g)$" }
     }
   }

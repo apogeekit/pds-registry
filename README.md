@@ -40,6 +40,16 @@ The optional Node-only `/health` entry checks enabled, bundled hosts concurrentl
 - **Unavailable** covers invite requirements, connection failures, timeouts and server failures. These hosts are omitted even if none remain.
 - **Unknown** covers missing data, unsupported endpoints and malformed replies. These hosts follow confirmed ones.
 
+## AT Protocol Spaces
+
+`selectProviders({ requireSpaces: true })` includes only hosts with published support. Apply the same option to local fallback lists and server recommendations. Omit it to keep the full directory.
+
+The [public beta announcement](https://atproto.com/blog/the-spaces-public-beta-is-now-live) confirms Blacksky, Bluesky, Eurosky and selfhosted.social. [Margin confirmed margin.cafe](https://bsky.app/profile/margin.at/post/3n4fnzy4rlc2w) separately. For npmx and Spark, support is unconfirmed.
+
+Set `supportsSpaces` to `true` or `false` only with explicit evidence. Omit it for unknown hosts. To find confirmed exclusions, use `selectProviders().filter(p => p.supportsSpaces === false)`. Older strict parsers need updating before reading the new field from a mirror.
+
+After sign-in, check the granted permissions and try the app’s required read on the account’s actual PDS, including for entryways and custom hosts. The directory can’t verify account access or sync.
+
 ## Directory
 
 Each provider has its own directory:

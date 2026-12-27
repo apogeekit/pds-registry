@@ -11,6 +11,8 @@ export interface PdsProvider {
   /** Editorial hosting region; not a residency or jurisdiction guarantee. */
   readonly region: string
   readonly enabled: boolean
+  /** Published Spaces support for this host. Omitted when unconfirmed. */
+  readonly supportsSpaces?: boolean
   /** Filename beside providers/<id>/provider.json; not a URL. */
   readonly logo?: string
 }
@@ -47,6 +49,8 @@ export interface ProviderQuery {
   ids?: readonly string[]
   regions?: readonly string[]
   sort?: 'az' | 'za'
+  /** Only suggest hosts with confirmed Spaces support. Defaults to false. */
+  requireSpaces?: boolean
   /** Prefer this broad hosting region within each availability group. */
   near?: ProviderRegion
   /** Latest check by provider ID. Missing entries are unknown. */
@@ -86,6 +90,8 @@ export function parseProviders(value: unknown): readonly PdsProvider[] {
       const serviceUrl = normalizeServiceUrl(p.serviceUrl)
       if (urls.has(serviceUrl)) throw new TypeError('Duplicate provider URL')
       if (typeof p.enabled !== 'boolean') throw new TypeError('enabled must be a boolean')
+      if (p.supportsSpaces !== undefined && typeof p.supportsSpaces !== 'boolean')
+        throw new TypeError('supportsSpaces must be a boolean')
       if (p.logo !== undefined && (typeof p.logo !== 'string' || !LOGO.test(p.logo) || p.logo.includes('..')))
         throw new TypeError('Invalid logo filename')
       ids.add(id)
@@ -97,6 +103,7 @@ export function parseProviders(value: unknown): readonly PdsProvider[] {
         description: text('description'),
         region: text('region'),
         enabled: p.enabled,
+        ...(p.supportsSpaces !== undefined ? { supportsSpaces: p.supportsSpaces } : {}),
         ...(p.logo !== undefined ? { logo: p.logo as string } : {}),
       })
     }),
@@ -125,6 +132,7 @@ export function selectProviders(
     .filter(
       p =>
         p.enabled &&
+        (!query.requireSpaces || p.supportsSpaces === true) &&
         query.availability?.[p.id] !== 'unavailable' &&
         (!query.ids || query.ids.includes(p.id)) &&
         (!query.regions?.length || query.regions.includes(p.region)),
