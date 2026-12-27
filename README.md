@@ -52,9 +52,9 @@ providers/bluesky/
 
 Only add providers that allow signup without an invite code. Check that the provider's `/xrpc/com.atproto.server.describeServer` endpoint returns `false` for `inviteCodeRequired` before adding it.
 
-Copy an existing directory, match its name to the provider's `id`, and edit `provider.json` using the fields in `schema.json#/items`. Include the referenced logo in that directory. Also update the root `providers.json`, which is maintained manually and exported as `pds-registry/providers.json`. Tests verify that it matches every provider record.
+Copy an existing directory, match its name to the provider's `id`, and edit `provider.json` using the fields in `schema.json#/items`. Include the referenced logo in that directory. Also update the root `providers.json`, which is maintained manually and exported as `@apogeekit/pds-registry/providers.json`. Tests verify that it matches every provider record.
 
-Individual records and logos are available at `pds-registry/providers/<id>/provider.json` and `pds-registry/providers/<id>/<logo>`. Copy provider directories into your app's public assets if needed; logo filenames are relative to their provider's directory. Names and logos belong to their owners.
+Individual records and logos are available at `@apogeekit/pds-registry/providers/<id>/provider.json` and `@apogeekit/pds-registry/providers/<id>/<logo>`. Copy provider directories into your app's public assets if needed; logo filenames are relative to their provider's directory. Names and logos belong to their owners.
 
 The registry is a curated snapshot. Signup requirements and availability can change. If you load a snapshot from a mirror, `parseProviders` rejects fields outside the published schema.
 
