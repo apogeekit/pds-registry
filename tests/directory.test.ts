@@ -47,6 +47,14 @@ test('the exported snapshot matches every source provider record', () => {
   )
 })
 
+test('Blacksky remains discoverable while registration happens outside OAuth', () => {
+  expect(getProvider('blacksky')).toMatchObject({ serviceUrl: 'https://blacksky.app', supportsSpaces: true })
+  expect(selectProviders({ ids: ['blacksky'] })).toEqual([])
+  const ids = selectProviders({ requireSpaces: true, availability: { blacksky: 'available' } }).map(p => p.id)
+  expect(ids).not.toContain('blacksky')
+  expect(ids).toContain('bluesky')
+})
+
 test('allowlists are strict, including empty lists and disabled hosts', () => {
   const directory = [fixture]
   expect(selectProviders({ ids: [] }, directory)).toEqual([])

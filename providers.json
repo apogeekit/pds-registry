@@ -7,7 +7,7 @@
     "region": "United States",
     "logo": "blacksky.svg",
     "supportsSpaces": true,
-    "enabled": true
+    "enabled": false
   },
   {
     "id": "bluesky",

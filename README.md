@@ -12,9 +12,17 @@ npm install @apogeekit/pds-registry@github:apogeekit/pds-registry
 ```ts
 import { selectProviders } from '@apogeekit/pds-registry'
 
-const providers = selectProviders({ ids: ['eurosky', 'blacksky'] })
+const providers = selectProviders({ ids: ['eurosky', 'bluesky'] })
 // Pass providers directly to launcher-components.
 ```
+
+## Hosted signup
+
+`selectProviders()` suggests enabled hosts for account creation. Use `getProvider(id)` or `providers` for the full directory. Keep sign-in by handle independent of signup suggestions.
+
+On December 31, 2026 (UTC), [Blacksky](https://blacksky.app/.well-known/oauth-authorization-server) advertised `create`, but its **Create a new account** link opened the [community homepage](https://blacksky.community/) without the OAuth request. [Blacksky’s server](https://github.com/blacksky-algorithms/rsky/blob/a0c62596b48508b255573a98bdc870534a3f2d95/rsky-pds/src/ui/mod.rs#L104-L115) supports both external and in-flow registration. Blacksky remains in the directory with Spaces support and `enabled: false`. People who register separately can sign in by handle.
+
+Before enabling a signup host, start a fresh OAuth request with [`prompt=create`](https://openid.net/specs/openid-connect-prompt-create-1_0.html) and check that the authorization page leads to registration within that request. Stop before submitting account details. A healthy server, open registration and advertised prompt support alone cannot confirm this path.
 
 ## Regional signup suggestions
 
@@ -42,7 +50,7 @@ The optional Node-only `/health` entry checks enabled, bundled hosts concurrentl
 
 ## AT Protocol Spaces
 
-`selectProviders({ requireSpaces: true })` includes only hosts with published support. Apply the same option to local fallback lists and server recommendations. Omit it to keep the full directory.
+`selectProviders({ requireSpaces: true })` includes only enabled hosts with published support. Apply the same option to local fallback lists and server recommendations. Omit it to keep all enabled hosts.
 
 The [public beta announcement](https://atproto.com/blog/the-spaces-public-beta-is-now-live) confirms Blacksky, Bluesky, Eurosky and selfhosted.social. [Margin confirmed margin.cafe](https://bsky.app/profile/margin.at/post/3n4fnzy4rlc2w) separately. For npmx and Spark, support is unconfirmed.
 
